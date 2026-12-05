@@ -22,13 +22,17 @@ python wiki_image_downloader.py "Category:Marketplace_buttons"   # 分类
 python wiki_image_downloader.py "https://minecraft.wiki/w/Diamond" -o diamond
 ```
 
-不带参数进入交互模式，一行一个目标，回车开始下载：
+不带参数运行会提示输入页面名（Windows 下也可以直接双击 `run.bat`）：
 
 ```
-页面 > Creeper
-页面 > Category:Marketplace_buttons
-页面 >
+页面名称 > Creeper
+页面名称 > Category:Marketplace_buttons
+页面名称 >
 ```
+
+输入后回车开始下载，空行退出。下载结果保存在脚本旁边的 `images\<页面名>\` 目录。
+
+如果双击 `.py` 文件打开的是编辑器，说明系统没有把 `.py` 关联到 Python，改用 `run.bat` 即可。
 
 常用参数：
 

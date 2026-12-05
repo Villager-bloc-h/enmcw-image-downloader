@@ -11,6 +11,7 @@ import secrets
 import sys
 import threading
 import time
+import traceback
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -553,11 +554,11 @@ def process_target(
 
 def interactive(args: argparse.Namespace, pool: SessionPool, limiter: RateLimiter) -> int:
     print("=" * 60)
-    print("minecraft.wiki 图片下载器（交互模式）")
-    print("  输入页面 / 分类 / 文件页的链接或名称，回车开始下载")
+    print("minecraft.wiki 图片下载器")
+    print("  输入页面名称或链接，回车开始下载")
     print("  示例  Creeper")
-    print("        https://minecraft.wiki/w/Creeper")
     print("        Category:Marketplace_buttons")
+    print("        https://minecraft.wiki/w/Diamond")
     print("  直接回车（或输入 q）退出")
     print("=" * 60)
 
@@ -565,7 +566,7 @@ def interactive(args: argparse.Namespace, pool: SessionPool, limiter: RateLimite
     count = 0
     while True:
         try:
-            raw = input("\n页面 > ").strip()
+            raw = input("\n页面名称 > ").strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break
@@ -639,4 +640,24 @@ def main(argv: list[str] | None = None) -> int:
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.exit(main())
+
+    interactive_run = len(sys.argv) == 1
+    if interactive_run:
+        os.chdir(Path(__file__).resolve().parent)
+
+    try:
+        exit_code = main()
+    except KeyboardInterrupt:
+        print("\n已取消。")
+        exit_code = 130
+    except Exception:
+        traceback.print_exc()
+        exit_code = 1
+
+    if interactive_run and sys.stdin and sys.stdin.isatty():
+        try:
+            input("\n按回车键退出…")
+        except (EOFError, KeyboardInterrupt):
+            pass
+
+    sys.exit(exit_code)
